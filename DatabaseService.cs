@@ -15,6 +15,16 @@ namespace PoliBurger
             _database = new SQLiteAsyncConnection(dbPath);
 
             await _database.CreateTableAsync<Producto>();
+            var columnas = await _database.GetTableInfoAsync("Facturas");
+
+            if (columnas.Count > 0 &&
+                !columnas.Any(c => c.Name == "Descuento"))
+            {
+                await _database.ExecuteAsync(
+                    "ALTER TABLE Facturas ADD COLUMN Descuento " +
+                    "DECIMAL NOT NULL DEFAULT 0"
+                );
+            }
             await _database.CreateTableAsync<Factura>();
             await _database.CreateTableAsync<DetalleFactura>();
 
@@ -23,18 +33,71 @@ namespace PoliBurger
 
         private async Task SeedDataAsync()
         {
-            var count = await _database.Table<Producto>().CountAsync();
-            if (count == 0)
+            var productos = new List<Producto>
+    {
+        new Producto
+        {
+            Nombre = "Hamburguesa Clásica",
+            Precio = 3.50m,
+            Descripcion = "Carne, lechuga y tomate",
+            Stock = 100
+        },
+        new Producto
+        {
+            Nombre = "Hamburguesa con Queso",
+            Precio = 4.25m,
+            Descripcion = "Carne y queso cheddar",
+            Stock = 80
+        },
+        new Producto
+        {
+            Nombre = "Doble Carne",
+            Precio = 6.50m,
+            Descripcion = "Dos carnes y doble queso",
+            Stock = 50
+        },
+        new Producto
+        {
+            Nombre = "Papas Fritas",
+            Precio = 1.75m,
+            Descripcion = "Porción mediana",
+            Stock = 120
+        },
+        new Producto
+        {
+            Nombre = "Gaseosa",
+            Precio = 1.00m,
+            Descripcion = "Vaso de 400 ml",
+            Stock = 60
+        },
+        new Producto
+        {
+            Nombre = "Aros de cebolla",
+            Precio = 2.50m,
+            Descripcion = "Porción mediana",
+            Stock = 70
+        },
+        new Producto
+        {
+            Nombre = "Batido",
+            Precio = 3.00m,
+            Descripcion = "Vaso de 400 ml",
+            Stock = 50
+        }
+    };
+
+            foreach (var producto in productos)
             {
-                var productos = new List<Producto>
+                var nombre = producto.Nombre;
+
+                var existe = await _database.Table<Producto>()
+                    .Where(p => p.Nombre == nombre)
+                    .CountAsync();
+
+                if (existe == 0)
                 {
-                    new Producto { Nombre = "Hamburguesa Clásica", Precio = 3.50m, Descripcion = "Carne, lechuga y tomate", Stock = 100 },
-                    new Producto { Nombre = "Hamburguesa con Queso", Precio = 4.25m, Descripcion = "Carne y queso cheddar", Stock = 80 },
-                    new Producto { Nombre = "Doble Carne", Precio = 6.50m, Descripcion = "Dos carnes y doble queso", Stock = 50 },
-                    new Producto { Nombre = "Papas Fritas", Precio = 1.75m, Descripcion = "Porción mediana", Stock = 120 },
-                    new Producto { Nombre = "Gaseosa", Precio = 1.00m, Descripcion = "Vaso de 400 ml", Stock = 60 }
-                };
-                await _database.InsertAllAsync(productos);
+                    await _database.InsertAsync(producto);
+                }
             }
         }
 

@@ -24,6 +24,7 @@ public partial class FacturaPage : ContentPage
         lblSubtotal.Text = $"${_factura.Subtotal:F2}";
         lblImpuesto.Text = $"${_factura.Impuesto:F2}";
         lblTotal.Text = $"${_factura.Total:F2}";
+        lblDescuento.Text = $"-${_factura.Descuento:F2}";
     }
 
     private async void OnNuevaCompraClicked(object sender, EventArgs e)

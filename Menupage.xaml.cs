@@ -69,8 +69,21 @@ public partial class MenuPage : ContentPage
             Subtotal = productosSeleccionados.Sum(m => m.Subtotal),
         };
 
-        factura.Impuesto = factura.Subtotal * 0.15m;
-        factura.Total = factura.Subtotal + factura.Impuesto;
+        factura.Descuento =
+            chkDescuento.IsChecked && factura.Subtotal > 50m
+            ? Math.Round(factura.Subtotal * 0.05m, 2,
+                MidpointRounding.AwayFromZero)
+            : 0m;
+
+        decimal baseImponible =
+            factura.Subtotal - factura.Descuento;
+
+        factura.Impuesto = Math.Round(
+            baseImponible * 0.15m, 2,
+            MidpointRounding.AwayFromZero
+        );
+
+        factura.Total = baseImponible + factura.Impuesto;
 
         var facturaId = await _databaseService.SaveFacturaAsync(factura, productosSeleccionados);
         factura.Id = facturaId;

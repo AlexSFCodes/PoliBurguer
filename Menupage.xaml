@@ -57,11 +57,27 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
+        <VerticalStackLayout Grid.Row="2"
+                     HorizontalOptions="Center"
+                     Spacing="5">
 
-        <Label Grid.Row="2" x:Name="lblTotal"
-               Text="Total: $0.00"
-               FontSize="18" FontAttributes="Bold"
-               TextColor="Firebrick" HorizontalOptions="Center" Margin="10" />
+            <HorizontalStackLayout HorizontalOptions="Center">
+
+                <CheckBox x:Name="chkDescuento" />
+
+                <Label Text="Aplicar descuento del 5%"
+               VerticalOptions="Center" />
+
+            </HorizontalStackLayout>
+
+            <Label x:Name="lblTotal"
+           Text="Total: $0.00"
+           FontSize="18"
+           FontAttributes="Bold"
+           TextColor="Firebrick"
+           HorizontalOptions="Center" />
+
+        </VerticalStackLayout>
 
         <Button x:Name="btnGenerarFactura"
                 Grid.Row="3" Text="GENERAR FACTURA"
